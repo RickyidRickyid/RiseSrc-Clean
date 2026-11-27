@@ -1,0 +1,723 @@
+<Window x:Class="RiseLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:RiseLauncher.Services"
+        Title="Rise Launcher"
+        Width="900" Height="540"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="{StaticResource BgMain}"
+        ResizeMode="CanMinimize"
+        StateChanged="Window_StateChanged"
+        Activated="Window_ActiveChanged"
+        Deactivated="Window_ActiveChanged"
+        Closing="Window_Closing">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="12" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{StaticResource BgMain}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="158"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ==================== NARROW MINIMAL SIDEBAR ==================== -->
+            <Border Grid.Column="0" Background="{StaticResource BgSidebar}"
+                    BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Minimal Monochrome 'R' Monogram (No Duplicated Hero Title) -->
+                    <Grid Grid.Row="0" Margin="18,20,16,20" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                        <Border Width="28" Height="28" CornerRadius="6" HorizontalAlignment="Left"
+                                Background="{StaticResource BgSurface}" BorderBrush="#1AFFFFFF" BorderThickness="1">
+                            <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                <Path Data="M4,2 L10.2,2 A3.6,3.6 0 0 1 10.2,9.2 L4,9.2 M4,2 L4,14.5 M9.2,9.2 L13.2,14.5"
+                                      Stroke="#F4F4F5" StrokeThickness="1.9"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            </Viewbox>
+                        </Border>
+                    </Grid>
+
+                    <!-- Navigation Rail (Unified 1.5px Linear Vector Path Icons) -->
+                    <StackPanel Grid.Row="1" Margin="10,0">
+                        <RadioButton x:Name="NavPlay" Style="{StaticResource NavRadioStyle}" IsChecked="True" Checked="Nav_Changed">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="14" Height="14" Margin="1,0,10,0" VerticalAlignment="Center">
+                                    <Path Data="M5,3 L17,12 L5,21 Z" Width="24" Height="24"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[NavPlay]}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavConfigs" Style="{StaticResource NavRadioStyle}" Checked="Nav_Changed">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="14" Height="14" Margin="1,0,10,0" VerticalAlignment="Center">
+                                    <Path Data="M12,3 L3,8 L12,13 L21,8 Z M3,13 L12,18 L21,13 M3,17.5 L12,22.5 L21,17.5" Width="24" Height="24"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[NavConfigs]}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavLogs" Style="{StaticResource NavRadioStyle}" Checked="Nav_Changed">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="14" Height="14" Margin="1,0,10,0" VerticalAlignment="Center">
+                                    <Path Data="M4,6 L10,12 L4,18 M12,18 L20,18" Width="24" Height="24"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[NavLogs]}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavSettings" Style="{StaticResource NavRadioStyle}" Checked="Nav_Changed">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="14" Height="14" Margin="1,0,10,0" VerticalAlignment="Center">
+                                    <Path Data="M4,7 L20,7 M4,17 L20,17 M9,4 L9,10 M15,14 L15,20" Width="24" Height="24"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[NavSettings]}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- Minimal Footer Language Switcher -->
+                    <StackPanel Grid.Row="2" Margin="12,0,12,14">
+                        <Button x:Name="BtnLangToggle" Style="{StaticResource LinkButtonStyle}" Click="BtnLangToggle_Click" Padding="8,6">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="13" Height="13" Margin="0,0,7,0" VerticalAlignment="Center">
+                                    <Path Data="M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 M2.5,12 L21.5,12 M12,2 C15,6 15,18 12,22 C9,18 9,6 12,2" Width="24" Height="24"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=LangToggleLabel}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ==================== MAIN STAGE ==================== -->
+            <Grid Grid.Column="1" Background="{StaticResource BgMain}">
+                <!-- ==================== PAGE 1: ATMOSPHERIC PLAY VIEW + LAUNCH DOCK ==================== -->
+                <Grid x:Name="ViewPlay" Visibility="Visible">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Upper Atmospheric Hero Canvas -->
+                    <Grid Grid.Row="0" ClipToBounds="True">
+                        <!-- Default Neutral Dark Charcoal Radial Depth -->
+                        <Border IsHitTestVisible="False">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.68,0.34" GradientOrigin="0.68,0.34" RadiusX="0.78" RadiusY="0.82">
+                                    <GradientStop Color="#1C1C22" Offset="0"/>
+                                    <GradientStop Color="#121216" Offset="0.52"/>
+                                    <GradientStop Color="#0D0D0F" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- Restrained Architectural Dot Matrix Texture (Hidden when custom bg.png/bg.jpg is present) -->
+                        <Border x:Name="HeroPatternLayer" IsHitTestVisible="False">
+                            <Border.Background>
+                                <DrawingBrush Viewport="0,0,22,22" ViewportUnits="Absolute" TileMode="Tile">
+                                    <DrawingBrush.Drawing>
+                                        <GeometryDrawing Brush="#18FFFFFF">
+                                            <GeometryDrawing.Geometry>
+                                                <EllipseGeometry Center="11,11" RadiusX="0.85" RadiusY="0.85"/>
+                                            </GeometryDrawing.Geometry>
+                                        </GeometryDrawing>
+                                    </DrawingBrush.Drawing>
+                                </DrawingBrush>
+                            </Border.Background>
+                            <Border.OpacityMask>
+                                <RadialGradientBrush Center="0.64,0.36" GradientOrigin="0.64,0.36" RadiusX="0.66" RadiusY="0.72">
+                                    <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                                    <GradientStop Color="#55FFFFFF" Offset="0.55"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+
+                        <!-- Optional User Custom Background (bg.png / bg.jpg next to RiseLauncher.exe) -->
+                        <Image x:Name="HeroBgImage" Stretch="UniformToFill" Opacity="0.44" Visibility="Collapsed" IsHitTestVisible="False"/>
+
+                        <!-- Dark Gradient Scrim for Crisp Typography Over Background -->
+                        <Border IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#180D0D0F" Offset="0"/>
+                                    <GradientStop Color="#660D0D0F" Offset="0.58"/>
+                                    <GradientStop Color="#EA0D0D0F" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- Subtle Vertical Reference Rule -->
+                        <Border Width="1" HorizontalAlignment="Left" Margin="44,0,0,0" Background="#08FFFFFF" IsHitTestVisible="False"/>
+
+                        <!-- Draggable Top Area over Hero -->
+                        <Border Height="42" VerticalAlignment="Top" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"/>
+
+                        <!-- Hero Editorial Content Balanced Slightly Above Center-Bottom -->
+                        <StackPanel VerticalAlignment="Center" Margin="44,24,44,6">
+                            <!-- Live Status Line (Hidden when idle; shown only when launching/running/failed) -->
+                            <TextBlock x:Name="TxtHeroRuntimeState"
+                                       FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                       Foreground="{StaticResource TextSecondary}"
+                                       Margin="0,0,0,10" Visibility="Collapsed"/>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                <TextBlock Text="RISE" FontFamily="Segoe UI" FontSize="54" FontWeight="Black"
+                                           Foreground="{StaticResource TextPrimary}" LineHeight="54"/>
+                                <TextBlock Text="1.8.9" FontFamily="Cascadia Mono, Consolas" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextMuted}" Margin="14,0,0,9" VerticalAlignment="Bottom"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[HeroSubtitle]}"
+                                       FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                       Foreground="{StaticResource TextMuted}" Margin="2,8,0,22"/>
+
+                            <!-- Lightweight 1.5px Vector Folder Shortcuts -->
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource LinkButtonStyle}" Click="BtnOpenGameFolder_Click" Margin="-6,0,14,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Viewbox Width="13.5" Height="13.5" Margin="0,0,7,0" VerticalAlignment="Center">
+                                            <Path Data="M3,6 A2,2 0 0 1 5,4 L9,4 L11,6.5 L19,6.5 A2,2 0 0 1 21,8.5 L21,18 A2,2 0 0 1 19,20 L5,20 A2,2 0 0 1 3,18 Z" Width="24" Height="24"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                                  StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Viewbox>
+                                        <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[GameFolder]}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource LinkButtonStyle}" Click="BtnOpenConfigFolder_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Viewbox Width="13.5" Height="13.5" Margin="0,0,7,0" VerticalAlignment="Center">
+                                            <Path Data="M4,6 L20,6 M4,12 L20,12 M4,18 L14,18" Width="24" Height="24"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                                  StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Viewbox>
+                                        <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[ConfigFolder]}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Unified Bottom Launch Dock with Machined 1px Top Highlight Line -->
+                    <Grid Grid.Row="1" Background="{StaticResource BgDock}">
+                        <Border Height="1" VerticalAlignment="Top" IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#08FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#26FFFFFF" Offset="0.5"/>
+                                    <GradientStop Color="#08FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <Grid Margin="36,16,36,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="205"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="18"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Player Name -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[PlayerName]}"
+                                           FontFamily="Cascadia Mono, Consolas" FontSize="10" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextMuted}" Margin="1,0,0,5"/>
+                                <TextBox x:Name="TxtUsername" Style="{StaticResource DarkTextBoxStyle}"
+                                         Height="40" MaxLength="16" FontFamily="Cascadia Mono, Consolas" FontSize="13.5"
+                                         TextChanged="TxtUsername_TextChanged"/>
+                            </StackPanel>
+
+                            <!-- Active Config Quick Switcher -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[ActiveConfig]}"
+                                           FontFamily="Cascadia Mono, Consolas" FontSize="10" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextMuted}" Margin="1,0,0,5"/>
+                                <Button Style="{StaticResource SurfaceButtonStyle}" Height="40" Padding="12,0"
+                                        HorizontalContentAlignment="Stretch" Click="BtnGoConfigs_Click">
+                                    <Grid>
+                                        <TextBlock x:Name="TxtActiveConfig" Text="Saved profile" FontSize="13"
+                                                   Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"
+                                                   HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Margin="0,0,22,0"/>
+                                        <Viewbox Width="11" Height="11" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Path Data="M9,5 L16,12 L9,19" Width="24" Height="24"
+                                                  Stroke="{StaticResource TextMuted}" StrokeThickness="1.8"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Viewbox>
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Primary High-Contrast Launch CTA -->
+                            <Button x:Name="BtnLaunch" Grid.Column="4" VerticalAlignment="Bottom"
+                                    Style="{StaticResource PrimaryCtaButtonStyle}"
+                                    Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[LaunchRise]}"
+                                    Click="BtnLaunch_Click"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- ==================== PAGE 2: CONFIGS ==================== -->
+                <Grid x:Name="ViewConfigs" Margin="32,42,32,22" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                        <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[ConfigsTitle]}"
+                                   FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[ConfigsSubtitle]}"
+                                   FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" Margin="0,0,10,0">
+                            <TextBox x:Name="TxtConfigSearch" Style="{StaticResource DarkTextBoxStyle}" Height="34"
+                                     TextChanged="TxtConfigSearch_TextChanged"/>
+                            <TextBlock x:Name="TxtConfigSearchPlaceholder"
+                                       Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SearchConfigs]}"
+                                       Foreground="{StaticResource TextMuted}" FontSize="12"
+                                       Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,10,0">
+                            <RadioButton x:Name="CfgFilterAll" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[FilterAll]}" GroupName="CfgFilter" IsChecked="True" Style="{StaticResource SegmentRadioStyle}" Margin="0,0,4,0" Checked="CfgFilter_Changed"/>
+                            <RadioButton x:Name="CfgFilterBuiltin" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[FilterBuiltin]}" GroupName="CfgFilter" Style="{StaticResource SegmentRadioStyle}" Margin="0,0,4,0" Checked="CfgFilter_Changed"/>
+                            <RadioButton x:Name="CfgFilterLocal" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[FilterLocal]}" GroupName="CfgFilter" Style="{StaticResource SegmentRadioStyle}" Checked="CfgFilter_Changed"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button Style="{StaticResource SurfaceButtonStyle}" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[BackupCurrent]}"
+                                    Margin="0,0,6,0" Click="BtnBackupConfig_Click"/>
+                            <Button Style="{StaticResource SurfaceButtonStyle}" Padding="10,7" Click="BtnRefreshConfigs_Click"
+                                    ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[Refresh]}">
+                                <Viewbox Width="13" Height="13">
+                                    <Path Data="M20,12 A8,8 0 1 1 17.6,6.3 M20,4 L20,8.5 L15.5,8.5" Width="24" Height="24"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                          StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Viewbox>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="2" Background="#121215" CornerRadius="8"
+                            BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="6">
+                        <Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="ConfigListControl">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="CardBd" Background="{StaticResource BgSurface}" CornerRadius="6" Margin="4,3.5" Padding="14,10"
+                                                    BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Active Vertical Indicator Bar -->
+                                                    <Border x:Name="ActiveStrip" Grid.Column="0" Width="2.5" Height="28" CornerRadius="1.5"
+                                                            Background="{StaticResource AccentWhite}" Margin="0,0,12,0"
+                                                            VerticalAlignment="Center" Visibility="Collapsed"/>
+
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                                                            <Border x:Name="ActiveTag" Background="{StaticResource AccentWhite}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" Visibility="Collapsed">
+                                                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagActive]}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentWhiteText}"/>
+                                                            </Border>
+                                                            <Border x:Name="FeatTag" Background="#27272A" CornerRadius="4" Padding="6,1.5" Margin="6,0,0,0" Visibility="Collapsed">
+                                                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagFeatured]}" FontSize="10" FontWeight="SemiBold" Foreground="#E4E4E7"/>
+                                                            </Border>
+                                                            <Border x:Name="SrcTag" Background="#141418" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="6,0,0,0">
+                                                                <TextBlock x:Name="SrcTagTxt" Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagBuiltin]}" FontSize="10" Foreground="{StaticResource TextMuted}"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Subtitle}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                                                    </StackPanel>
+
+                                                    <Button x:Name="ApplyBtn" Grid.Column="2" Style="{StaticResource SurfaceButtonStyle}" Padding="14,6"
+                                                            Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[ApplyConfig]}"
+                                                            Tag="{Binding}" Click="BtnApplyConfig_Click" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter TargetName="ActiveStrip" Property="Visibility" Value="Visible"/>
+                                                    <Setter TargetName="ActiveTag" Property="Visibility" Value="Visible"/>
+                                                    <Setter TargetName="CardBd" Property="Background" Value="#1E1E24"/>
+                                                    <Setter TargetName="CardBd" Property="BorderBrush" Value="#34FFFFFF"/>
+                                                    <Setter TargetName="ApplyBtn" Property="Content" Value="{Binding Source={x:Static svc:I18n.Instance}, Path=[AppliedBtn]}"/>
+                                                    <Setter TargetName="ApplyBtn" Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsFeatured}" Value="True">
+                                                    <Setter TargetName="FeatTag" Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsBuiltin}" Value="False">
+                                                    <Setter TargetName="SrcTagTxt" Property="Text" Value="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagLocal]}"/>
+                                                    <Setter TargetName="SrcTagTxt" Property="Foreground" Value="#D4D4D8"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock x:Name="TxtNoConfigs" Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[NoConfigsFound]}"
+                                       Foreground="{StaticResource TextMuted}" FontSize="13"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ==================== PAGE 3: LOGS (LAZY RING BUFFER + WRAPPING) ==================== -->
+                <Grid x:Name="ViewLogs" Margin="32,42,32,22" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[LogsTitle]}"
+                                   FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[LogsSubtitle]}"
+                                   FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" Margin="0,0,10,0">
+                            <TextBox x:Name="TxtLogSearch" Style="{StaticResource DarkTextBoxStyle}" Height="32"
+                                     TextChanged="TxtLogSearch_TextChanged"/>
+                            <TextBlock x:Name="TxtLogSearchPlaceholder"
+                                       Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SearchLogs]}"
+                                       Foreground="{StaticResource TextMuted}" FontSize="12"
+                                       Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox x:Name="ChkOnlyErrors" Style="{StaticResource CompactCheckStyle}"
+                                      Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[OnlyErrors]}"
+                                      Margin="0,0,12,0" Click="LogFilter_Changed"/>
+                            <CheckBox x:Name="ChkAutoScroll" Style="{StaticResource CompactCheckStyle}" IsChecked="True"
+                                      Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[AutoScroll]}"
+                                      Margin="0,0,12,0"/>
+                            <Button Style="{StaticResource SurfaceButtonStyle}" Padding="10,6" Margin="0,0,5,0"
+                                    Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[CopyLogs]}" Click="BtnCopyLogs_Click"/>
+                            <Button Style="{StaticResource SurfaceButtonStyle}" Padding="10,6" Margin="0,0,5,0"
+                                    Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[ClearLogs]}" Click="BtnClearLogs_Click"/>
+                            <Button Style="{StaticResource SurfaceButtonStyle}" Padding="10,6"
+                                    Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[OpenLogFile]}" Click="BtnOpenLogFile_Click"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="2" Background="#0A0A0C" CornerRadius="8"
+                            BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="8">
+                        <ListBox x:Name="LogListBox" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.ScrollUnit="Pixel">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="3,2"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Focusable" Value="False"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Timestamp}" FontFamily="Cascadia Code, Cascadia Mono, Consolas" FontSize="11.5"
+                                                   Foreground="#52525B" Margin="0,0,9,0" VerticalAlignment="Top"/>
+                                        <TextBlock x:Name="LineTxt" Grid.Column="1" Text="{Binding Text}" FontFamily="Cascadia Code, Cascadia Mono, Consolas, Microsoft YaHei UI"
+                                                   FontSize="11.5" Foreground="#A1A1AA" TextWrapping="Wrap"/>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Level}" Value="System">
+                                            <Setter TargetName="LineTxt" Property="Foreground" Value="{StaticResource LogSystem}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Level}" Value="Warn">
+                                            <Setter TargetName="LineTxt" Property="Foreground" Value="{StaticResource LogWarn}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Level}" Value="Error">
+                                            <Setter TargetName="LineTxt" Property="Foreground" Value="{StaticResource LogError}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </Grid>
+
+                <!-- ==================== PAGE 4: SETTINGS (CLEAN SCROLL HEADER & PADDING) ==================== -->
+                <Grid x:Name="ViewSettings" Margin="32,42,32,20" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SettingsTitle]}"
+                                       FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SettingsSubtitle]}"
+                                       FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,14,8,12">
+                            <!-- Section 1: Performance & Launch Behavior -->
+                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SecPerformance]}"
+                                       FontFamily="Cascadia Mono, Consolas" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextMuted}" Margin="2,0,0,8"/>
+
+                            <Border Background="{StaticResource BgSurface}" CornerRadius="8"
+                                    BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="18,15" Margin="0,0,0,18">
+                                <StackPanel>
+                                    <!-- Memory Allocation -->
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[MemoryAlloc]}"
+                                               FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                                    <UniformGrid Columns="5" Margin="0,0,0,16">
+                                        <RadioButton x:Name="Mem2G" Content="2 GB" Tag="2048" GroupName="Mem" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="0,0,5,0" Checked="Mem_Checked"/>
+                                        <RadioButton x:Name="Mem3G" Content="3 GB" Tag="3072" GroupName="Mem" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="2,0,3,0" Checked="Mem_Checked"/>
+                                        <RadioButton x:Name="Mem4G" Content="4 GB" Tag="4096" GroupName="Mem" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="2,0" Checked="Mem_Checked"/>
+                                        <RadioButton x:Name="Mem6G" Content="6 GB" Tag="6144" GroupName="Mem" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="3,0,2,0" Checked="Mem_Checked"/>
+                                        <RadioButton x:Name="Mem8G" Content="8 GB" Tag="8192" GroupName="Mem" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="5,0,0,0" Checked="Mem_Checked"/>
+                                    </UniformGrid>
+
+                                    <!-- Post-Launch Behavior -->
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[PostLaunchLabel]}"
+                                               FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,7"/>
+                                    <UniformGrid Columns="3" Margin="0,0,0,5">
+                                        <RadioButton x:Name="PostKeep" Tag="keep" GroupName="PostLaunch" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[PostLaunchKeep]}" Style="{StaticResource SegmentRadioStyle}" Margin="0,0,5,0" Checked="PostLaunch_Checked"/>
+                                        <RadioButton x:Name="PostMinimize" Tag="minimize" GroupName="PostLaunch" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[PostLaunchMinimize]}" Style="{StaticResource SegmentRadioStyle}" Margin="2,0" Checked="PostLaunch_Checked"/>
+                                        <RadioButton x:Name="PostClose" Tag="close" GroupName="PostLaunch" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[PostLaunchClose]}" Style="{StaticResource SegmentRadioStyle}" Margin="5,0,0,0" Checked="PostLaunch_Checked"/>
+                                    </UniformGrid>
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[PostLaunchDesc]}"
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,2,0,15"/>
+
+                                    <Border Height="1" Background="{StaticResource Hairline}" Margin="0,0,0,14"/>
+
+                                    <!-- Raw Mouse Toggle -->
+                                    <Grid Margin="0,0,0,13">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[RawMouse]}" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+                                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[RawMouseDesc]}" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkRawMouse" Grid.Column="1" Style="{StaticResource MonoToggleStyle}" Click="QuickOption_Changed"/>
+                                    </Grid>
+
+                                    <!-- G1GC Toggle -->
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[G1Gc]}" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+                                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[G1GcDesc]}" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkG1Gc" Grid.Column="1" Style="{StaticResource MonoToggleStyle}" Click="QuickOption_Changed"/>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource Hairline}" Margin="0,0,0,14"/>
+
+                                    <!-- Window Resolution Presets + Custom Size -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="16"/>
+                                            <ColumnDefinition Width="170"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[Resolution]}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,7"/>
+                                            <UniformGrid Columns="3">
+                                                <RadioButton x:Name="Res1100" Content="1100×700" Tag="1100x700" GroupName="Res" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="0,0,4,0" Checked="Res_Checked"/>
+                                                <RadioButton x:Name="Res1280" Content="1280×720" Tag="1280x720" GroupName="Res" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="2,0" Checked="Res_Checked"/>
+                                                <RadioButton x:Name="Res1600" Content="1600×900" Tag="1600x900" GroupName="Res" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource SegmentRadioStyle}" Margin="4,0,0,0" Checked="Res_Checked"/>
+                                            </UniformGrid>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[CustomResLabel]}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,7"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="18"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtWidth" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Grid.Column="0"/>
+                                                <TextBlock Text="×" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}"/>
+                                                <TextBox x:Name="TxtHeight" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Grid.Column="2"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Section 2: Runtime & Paths -->
+                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SecPaths]}"
+                                       FontFamily="Cascadia Mono, Consolas" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextMuted}" Margin="2,0,0,8"/>
+
+                            <Border Background="{StaticResource BgSurface}" CornerRadius="8"
+                                    BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="18,15">
+                                <StackPanel>
+                                    <!-- Client Jar Status -->
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[BuiltJarLabel]}" FontSize="11.5" Foreground="{StaticResource TextMuted}"/>
+                                            <TextBlock x:Name="TxtBuiltJarPath" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="TxtBuiltJarState" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   FontFamily="Cascadia Mono, Consolas" FontSize="11" FontWeight="SemiBold"/>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource Hairline}" Margin="0,0,0,12"/>
+
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[GameDirLabel]}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtGameDir" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1" Style="{StaticResource SurfaceButtonStyle}" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[Browse]}" Click="BtnBrowseGameDir_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[JavaPathLabel]}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtJavaPath" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1" Style="{StaticResource SurfaceButtonStyle}" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[Browse]}" Click="BtnBrowseJava_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[AssetsDirLabel]}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtAssetsDir" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1" Style="{StaticResource SurfaceButtonStyle}" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[Browse]}" Click="BtnBrowseAssets_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[NativesDirLabel]}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtNativesDir" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1" Style="{StaticResource SurfaceButtonStyle}" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[Browse]}" Click="BtnBrowseNatives_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[ExtraJvmLabel]}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="TxtExtraJvm" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource SurfaceButtonStyle}" Margin="0,0,8,0"
+                                    Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[AutoDetect]}" Click="BtnAutoDetect_Click"/>
+                            <Button Style="{StaticResource PrimaryCtaButtonStyle}" Height="34" MinWidth="112" FontSize="12.5" Padding="18,0"
+                                    Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[SaveSettings]}" Click="BtnSaveSettings_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Top-Right Window Chrome Overlay (1.5px Vector Icons) -->
+                <Grid Height="40" VerticalAlignment="Top">
+                    <Border Background="Transparent" Margin="0,0,86,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,6,10,0">
+                        <Button Style="{StaticResource WinCtrlBtnStyle}" Click="BtnMinimize_Click"
+                                ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[Minimize]}">
+                            <Viewbox Width="11" Height="11">
+                                <Path Data="M4,12 L20,12" Width="24" Height="24"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Viewbox>
+                        </Button>
+                        <Button Style="{StaticResource WinCloseBtnStyle}" Click="BtnClose_Click" Margin="2,0,0,0"
+                                ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[Close]}">
+                            <Viewbox Width="11" Height="11">
+                                <Path Data="M6,6 L18,18 M18,6 L6,18" Width="24" Height="24"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Viewbox>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Minimal Toast Notification -->
+                <Border x:Name="ToastBanner" HorizontalAlignment="Center" VerticalAlignment="Top"
+                        Margin="0,10,0,0" Padding="14,6" CornerRadius="6"
+                        Background="#222228" BorderBrush="#2CFFFFFF" BorderThickness="1"
+                        Visibility="Collapsed" IsHitTestVisible="False">
+                    <TextBlock x:Name="ToastText" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextPrimary}"/>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

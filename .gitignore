@@ -1,0 +1,18 @@
+# Build & temporary outputs
+/out/
+/patch_out/
+/sources-build.txt
+/dist/
+/work/
+/RiseLauncher.exe
+
+# .NET Launcher build artifacts
+/launcher/bin/
+/launcher/obj/
+/launcher/publish/
+
+# Large binary dependencies (>100MB / runtime jars — distributed via Releases)
+/libs/
+*.jar.tmp
+*.log
+*.zip

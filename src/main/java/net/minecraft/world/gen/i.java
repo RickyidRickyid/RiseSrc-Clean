@@ -1,0 +1,190 @@
+package net.minecraft.world.gen;
+
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import java.lang.reflect.Type;
+import net.minecraft.util.bn;
+
+public class i implements JsonDeserializer<h>, JsonSerializer<h> {
+   public h v(JsonElement var1, Type var2, JsonDeserializationContext var3) {
+      JsonObject var4 = var1.getAsJsonObject();
+      h var5 = new h();
+
+      try {
+         var5.dPd = bn.a(var4, "coordinateScale", var5.dPd);
+         var5.dPe = bn.a(var4, "heightScale", var5.dPe);
+         var5.dPg = bn.a(var4, "lowerLimitScale", var5.dPg);
+         var5.dPf = bn.a(var4, "upperLimitScale", var5.dPf);
+         var5.dPh = bn.a(var4, "depthNoiseScaleX", var5.dPh);
+         var5.dPi = bn.a(var4, "depthNoiseScaleZ", var5.dPi);
+         var5.dPj = bn.a(var4, "depthNoiseScaleExponent", var5.dPj);
+         var5.dPk = bn.a(var4, "mainNoiseScaleX", var5.dPk);
+         var5.dPl = bn.a(var4, "mainNoiseScaleY", var5.dPl);
+         var5.dPm = bn.a(var4, "mainNoiseScaleZ", var5.dPm);
+         var5.dPn = bn.a(var4, "baseSize", var5.dPn);
+         var5.dPo = bn.a(var4, "stretchY", var5.dPo);
+         var5.dPp = bn.a(var4, "biomeDepthWeight", var5.dPp);
+         var5.dQE = bn.a(var4, "biomeDepthOffset", var5.dQE);
+         var5.dPr = bn.a(var4, "biomeScaleWeight", var5.dPr);
+         var5.dPs = bn.a(var4, "biomeScaleOffset", var5.dPs);
+         var5.dPt = bn.a(var4, "seaLevel", var5.dPt);
+         var5.dPu = bn.a(var4, "useCaves", var5.dPu);
+         var5.dPv = bn.a(var4, "useDungeons", var5.dPv);
+         var5.dPw = bn.a(var4, "dungeonChance", var5.dPw);
+         var5.dPx = bn.a(var4, "useStrongholds", var5.dPx);
+         var5.dPy = bn.a(var4, "useVillages", var5.dPy);
+         var5.dPz = bn.a(var4, "useMineShafts", var5.dPz);
+         var5.dPA = bn.a(var4, "useTemples", var5.dPA);
+         var5.dPB = bn.a(var4, "useMonuments", var5.dPB);
+         var5.dPC = bn.a(var4, "useRavines", var5.dPC);
+         var5.dPD = bn.a(var4, "useWaterLakes", var5.dPD);
+         var5.dPE = bn.a(var4, "waterLakeChance", var5.dPE);
+         var5.dPF = bn.a(var4, "useLavaLakes", var5.dPF);
+         var5.dPG = bn.a(var4, "lavaLakeChance", var5.dPG);
+         var5.dPH = bn.a(var4, "useLavaOceans", var5.dPH);
+         var5.dPI = bn.a(var4, "fixedBiome", var5.dPI);
+         if (var5.dPI >= 38 || var5.dPI < -1) {
+            var5.dPI = -1;
+         } else if (var5.dPI >= net.minecraft.world.biome.j.dJD.dKE) {
+            var5.dPI += 2;
+         }
+
+         var5.dPJ = bn.a(var4, "biomeSize", var5.dPJ);
+         var5.dPK = bn.a(var4, "riverSize", var5.dPK);
+         var5.dPL = bn.a(var4, "dirtSize", var5.dPL);
+         var5.dPM = bn.a(var4, "dirtCount", var5.dPM);
+         var5.dPN = bn.a(var4, "dirtMinHeight", var5.dPN);
+         var5.dPO = bn.a(var4, "dirtMaxHeight", var5.dPO);
+         var5.dPP = bn.a(var4, "gravelSize", var5.dPP);
+         var5.dPQ = bn.a(var4, "gravelCount", var5.dPQ);
+         var5.dPR = bn.a(var4, "gravelMinHeight", var5.dPR);
+         var5.dPS = bn.a(var4, "gravelMaxHeight", var5.dPS);
+         var5.dPT = bn.a(var4, "graniteSize", var5.dPT);
+         var5.dPU = bn.a(var4, "graniteCount", var5.dPU);
+         var5.dPV = bn.a(var4, "graniteMinHeight", var5.dPV);
+         var5.dPW = bn.a(var4, "graniteMaxHeight", var5.dPW);
+         var5.dPX = bn.a(var4, "dioriteSize", var5.dPX);
+         var5.dPY = bn.a(var4, "dioriteCount", var5.dPY);
+         var5.dPZ = bn.a(var4, "dioriteMinHeight", var5.dPZ);
+         var5.dQa = bn.a(var4, "dioriteMaxHeight", var5.dQa);
+         var5.dQb = bn.a(var4, "andesiteSize", var5.dQb);
+         var5.dQc = bn.a(var4, "andesiteCount", var5.dQc);
+         var5.dQd = bn.a(var4, "andesiteMinHeight", var5.dQd);
+         var5.dQe = bn.a(var4, "andesiteMaxHeight", var5.dQe);
+         var5.dQf = bn.a(var4, "coalSize", var5.dQf);
+         var5.dQg = bn.a(var4, "coalCount", var5.dQg);
+         var5.dQh = bn.a(var4, "coalMinHeight", var5.dQh);
+         var5.dQi = bn.a(var4, "coalMaxHeight", var5.dQi);
+         var5.dQj = bn.a(var4, "ironSize", var5.dQj);
+         var5.dQk = bn.a(var4, "ironCount", var5.dQk);
+         var5.dQl = bn.a(var4, "ironMinHeight", var5.dQl);
+         var5.dQm = bn.a(var4, "ironMaxHeight", var5.dQm);
+         var5.dQn = bn.a(var4, "goldSize", var5.dQn);
+         var5.dQo = bn.a(var4, "goldCount", var5.dQo);
+         var5.dQp = bn.a(var4, "goldMinHeight", var5.dQp);
+         var5.dQq = bn.a(var4, "goldMaxHeight", var5.dQq);
+         var5.dQr = bn.a(var4, "redstoneSize", var5.dQr);
+         var5.dQs = bn.a(var4, "redstoneCount", var5.dQs);
+         var5.dQt = bn.a(var4, "redstoneMinHeight", var5.dQt);
+         var5.dQu = bn.a(var4, "redstoneMaxHeight", var5.dQu);
+         var5.dQv = bn.a(var4, "diamondSize", var5.dQv);
+         var5.dQw = bn.a(var4, "diamondCount", var5.dQw);
+         var5.dQx = bn.a(var4, "diamondMinHeight", var5.dQx);
+         var5.dQy = bn.a(var4, "diamondMaxHeight", var5.dQy);
+         var5.dQz = bn.a(var4, "lapisSize", var5.dQz);
+         var5.dQA = bn.a(var4, "lapisCount", var5.dQA);
+         var5.dQB = bn.a(var4, "lapisCenterHeight", var5.dQB);
+         var5.dQC = bn.a(var4, "lapisSpread", var5.dQC);
+      } catch (Exception var7) {
+      }
+
+      return var5;
+   }
+
+   public JsonElement a(h var1, Type var2, JsonSerializationContext var3) {
+      JsonObject var4 = new JsonObject();
+      var4.addProperty("coordinateScale", var1.dPd);
+      var4.addProperty("heightScale", var1.dPe);
+      var4.addProperty("lowerLimitScale", var1.dPg);
+      var4.addProperty("upperLimitScale", var1.dPf);
+      var4.addProperty("depthNoiseScaleX", var1.dPh);
+      var4.addProperty("depthNoiseScaleZ", var1.dPi);
+      var4.addProperty("depthNoiseScaleExponent", var1.dPj);
+      var4.addProperty("mainNoiseScaleX", var1.dPk);
+      var4.addProperty("mainNoiseScaleY", var1.dPl);
+      var4.addProperty("mainNoiseScaleZ", var1.dPm);
+      var4.addProperty("baseSize", var1.dPn);
+      var4.addProperty("stretchY", var1.dPo);
+      var4.addProperty("biomeDepthWeight", var1.dPp);
+      var4.addProperty("biomeDepthOffset", var1.dQE);
+      var4.addProperty("biomeScaleWeight", var1.dPr);
+      var4.addProperty("biomeScaleOffset", var1.dPs);
+      var4.addProperty("seaLevel", var1.dPt);
+      var4.addProperty("useCaves", var1.dPu);
+      var4.addProperty("useDungeons", var1.dPv);
+      var4.addProperty("dungeonChance", var1.dPw);
+      var4.addProperty("useStrongholds", var1.dPx);
+      var4.addProperty("useVillages", var1.dPy);
+      var4.addProperty("useMineShafts", var1.dPz);
+      var4.addProperty("useTemples", var1.dPA);
+      var4.addProperty("useMonuments", var1.dPB);
+      var4.addProperty("useRavines", var1.dPC);
+      var4.addProperty("useWaterLakes", var1.dPD);
+      var4.addProperty("waterLakeChance", var1.dPE);
+      var4.addProperty("useLavaLakes", var1.dPF);
+      var4.addProperty("lavaLakeChance", var1.dPG);
+      var4.addProperty("useLavaOceans", var1.dPH);
+      var4.addProperty("fixedBiome", var1.dPI);
+      var4.addProperty("biomeSize", var1.dPJ);
+      var4.addProperty("riverSize", var1.dPK);
+      var4.addProperty("dirtSize", var1.dPL);
+      var4.addProperty("dirtCount", var1.dPM);
+      var4.addProperty("dirtMinHeight", var1.dPN);
+      var4.addProperty("dirtMaxHeight", var1.dPO);
+      var4.addProperty("gravelSize", var1.dPP);
+      var4.addProperty("gravelCount", var1.dPQ);
+      var4.addProperty("gravelMinHeight", var1.dPR);
+      var4.addProperty("gravelMaxHeight", var1.dPS);
+      var4.addProperty("graniteSize", var1.dPT);
+      var4.addProperty("graniteCount", var1.dPU);
+      var4.addProperty("graniteMinHeight", var1.dPV);
+      var4.addProperty("graniteMaxHeight", var1.dPW);
+      var4.addProperty("dioriteSize", var1.dPX);
+      var4.addProperty("dioriteCount", var1.dPY);
+      var4.addProperty("dioriteMinHeight", var1.dPZ);
+      var4.addProperty("dioriteMaxHeight", var1.dQa);
+      var4.addProperty("andesiteSize", var1.dQb);
+      var4.addProperty("andesiteCount", var1.dQc);
+      var4.addProperty("andesiteMinHeight", var1.dQd);
+      var4.addProperty("andesiteMaxHeight", var1.dQe);
+      var4.addProperty("coalSize", var1.dQf);
+      var4.addProperty("coalCount", var1.dQg);
+      var4.addProperty("coalMinHeight", var1.dQh);
+      var4.addProperty("coalMaxHeight", var1.dQi);
+      var4.addProperty("ironSize", var1.dQj);
+      var4.addProperty("ironCount", var1.dQk);
+      var4.addProperty("ironMinHeight", var1.dQl);
+      var4.addProperty("ironMaxHeight", var1.dQm);
+      var4.addProperty("goldSize", var1.dQn);
+      var4.addProperty("goldCount", var1.dQo);
+      var4.addProperty("goldMinHeight", var1.dQp);
+      var4.addProperty("goldMaxHeight", var1.dQq);
+      var4.addProperty("redstoneSize", var1.dQr);
+      var4.addProperty("redstoneCount", var1.dQs);
+      var4.addProperty("redstoneMinHeight", var1.dQt);
+      var4.addProperty("redstoneMaxHeight", var1.dQu);
+      var4.addProperty("diamondSize", var1.dQv);
+      var4.addProperty("diamondCount", var1.dQw);
+      var4.addProperty("diamondMinHeight", var1.dQx);
+      var4.addProperty("diamondMaxHeight", var1.dQy);
+      var4.addProperty("lapisSize", var1.dQz);
+      var4.addProperty("lapisCount", var1.dQA);
+      var4.addProperty("lapisCenterHeight", var1.dQB);
+      var4.addProperty("lapisSpread", var1.dQC);
+      return var4;
+   }
+}

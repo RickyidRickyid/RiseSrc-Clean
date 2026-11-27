@@ -1,0 +1,28 @@
+package net.minecraft.block;
+
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.b;
+import net.minecraft.world.World;
+
+public class BlockPotato extends BlockCrops {
+   @Override
+   protected Item yN() {
+      return Items.cVm;
+   }
+
+   @Override
+   protected Item yO() {
+      return Items.cVm;
+   }
+
+   @Override
+   public void a(World var1, b var2, IBlockState var3, float var4, int var5) {
+      super.a(var1, var2, var3, var4, var5);
+      if (!var1.dGM && var3.b(aWW) >= 7 && var1.dGA.nextInt(50) == 0) {
+         a(var1, var2, new ItemStack(Items.cVo));
+      }
+   }
+}

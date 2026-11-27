@@ -1,0 +1,10 @@
+package net.minecraft.item;
+
+import com.google.common.base.Function;
+import net.minecraft.block.BlockSand$EnumType;
+
+class q implements Function<ItemStack, String> {
+   public String ax(ItemStack var1) {
+      return BlockSand$EnumType.bj(var1.yP()).yo();
+   }
+}

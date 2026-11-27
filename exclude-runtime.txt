@@ -1,0 +1,2 @@
+# Classes that compile cleanly but must retain original bytecode at runtime
+src/main/java/rip/vantage/network/core/a.java
