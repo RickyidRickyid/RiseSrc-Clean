@@ -1234,7 +1234,7 @@ public final class CommandPalette extends net.minecraft.client.gui.bp {
    }
 
    private int a(String[] var1, String[] var2, String var3) {
-      byte var4 = 0;
+      int var4 = 0;
 
       for (String var8 : var1) {
          for (String var12 : var2) {

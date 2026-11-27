@@ -7,6 +7,9 @@
 ## v1.0.0-clean (2026-11-27) — 疑难修复、视觉重构与工程整理
 
 ### 稳定性与性能修复 / Stability & Performance Fixes
+- **修复长时间游玩多核 CPU 占满（28 核飙升至 50%+）**：
+  - 根因：反编译器将 `net/optifine/player/b.java`（`CapeUtils.parseCape`）中原本的 `int var1 = 64; int var2 = 32;` 错推为 `byte`（`-128..127`）。每遇到一名佩戴高清 OptiFine 披风（宽 `> 64` 或高 `> 32`）的玩家，`var1 *= 2` 溢出为 `-128 -> 0`，导致 `Texture Downloader` 线程原地死循环永久锁死 1 个 CPU 核心。
+  - 修复：将 `net/optifine/player/b.java` 改为 `int` 并增加 `< 16384` 上限保护；同时排查全工程，一并修复 `net/optifine/util/ak.java`（`kA`/`kB`/`kC` 2 的幂次计算 `byte` 溢出死循环）与 `CommandPalette.java`（评分累加 `byte` 溢出）。
 - **修复多人游戏按 Tab 键卡顿 / 卡死**
   - 修复 `StreamerModule` 每帧无条件调用 `getFormattedText()` 无限追加 `§r` 导致玩家列表字符串长度失控的问题：改为先通过 `asc()` 读取纯文本判断是否包含玩家名，并增加替换名包含原名的防循环校验。
   - 优化 `RiseFontRenderer`，将每次解析颜色符 `§` 时整串分配 `toLowerCase(Locale.ENGLISH)` 替换为零分配的 `Character.toLowerCase(...)`，消除渲染长文本时的 GC 爆炸。
