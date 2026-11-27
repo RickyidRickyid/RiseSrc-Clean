@@ -5,8 +5,9 @@
         Title="Rise Launcher"
         Width="900" Height="540"
         WindowStartupLocation="CenterScreen"
-        WindowStyle="None"
-        Background="{StaticResource BgMain}"
+        WindowStyle="SingleBorderWindow"
+        AllowsTransparency="False"
+        Background="Transparent"
         ResizeMode="CanMinimize"
         StateChanged="Window_StateChanged"
         Activated="Window_ActiveChanged"
@@ -14,19 +15,28 @@
         Closing="Window_Closing">
 
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="12" UseAeroCaptionButtons="False"/>
+        <WindowChrome CaptionHeight="38"
+                      ResizeBorderThickness="0"
+                      GlassFrameThickness="-1"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
 
-    <Border Background="{StaticResource BgMain}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+    <Grid x:Name="RootBackdropLayer" Background="Transparent">
+        <!-- Optional Full-Window Custom Background (bg.png / bg.jpg next to RiseLauncher.exe) -->
+        <Image x:Name="CustomBgImage" Stretch="UniformToFill" Opacity="0.46" Visibility="Collapsed" IsHitTestVisible="False"/>
+        <Border x:Name="CustomBgScrim" Background="#5A0A0A0E" Visibility="Collapsed" IsHitTestVisible="False"/>
+
+        <!-- Main Two-Column Glass Shell -->
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="158"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ==================== NARROW MINIMAL SIDEBAR ==================== -->
+            <!-- ==================== FROSTED GLASS SIDEBAR ==================== -->
             <Border Grid.Column="0" Background="{StaticResource BgSidebar}"
-                    BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,1,0">
+                    BorderBrush="{StaticResource BorderGlass}" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -34,10 +44,10 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Minimal Monochrome 'R' Monogram (No Duplicated Hero Title) -->
-                    <Grid Grid.Row="0" Margin="18,20,16,20" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <!-- Minimal Monochrome 'R' Monogram -->
+                    <Grid Grid.Row="0" Margin="18,18,16,18" Background="Transparent">
                         <Border Width="28" Height="28" CornerRadius="6" HorizontalAlignment="Left"
-                                Background="{StaticResource BgSurface}" BorderBrush="#1AFFFFFF" BorderThickness="1">
+                                Background="{StaticResource BgSurface}" BorderBrush="#22FFFFFF" BorderThickness="1">
                             <Viewbox Width="13" Height="13" Stretch="Uniform">
                                 <Path Data="M4,2 L10.2,2 A3.6,3.6 0 0 1 10.2,9.2 L4,9.2 M4,2 L4,14.5 M9.2,9.2 L13.2,14.5"
                                       Stroke="#F4F4F5" StrokeThickness="1.9"
@@ -109,73 +119,30 @@
                 </Grid>
             </Border>
 
-            <!-- ==================== MAIN STAGE ==================== -->
-            <Grid Grid.Column="1" Background="{StaticResource BgMain}">
-                <!-- ==================== PAGE 1: ATMOSPHERIC PLAY VIEW + LAUNCH DOCK ==================== -->
+            <!-- ==================== MAIN GLASS STAGE ==================== -->
+            <Grid Grid.Column="1" Background="Transparent">
+                <!-- ==================== PAGE 1: ATMOSPHERIC GLASS HERO + LAUNCH DOCK ==================== -->
                 <Grid x:Name="ViewPlay" Visibility="Visible">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Upper Atmospheric Hero Canvas -->
-                    <Grid Grid.Row="0" ClipToBounds="True">
-                        <!-- Default Neutral Dark Charcoal Radial Depth -->
-                        <Border IsHitTestVisible="False">
-                            <Border.Background>
-                                <RadialGradientBrush Center="0.68,0.34" GradientOrigin="0.68,0.34" RadiusX="0.78" RadiusY="0.82">
-                                    <GradientStop Color="#1C1C22" Offset="0"/>
-                                    <GradientStop Color="#121216" Offset="0.52"/>
-                                    <GradientStop Color="#0D0D0F" Offset="1"/>
-                                </RadialGradientBrush>
-                            </Border.Background>
-                        </Border>
-
-                        <!-- Restrained Architectural Dot Matrix Texture (Hidden when custom bg.png/bg.jpg is present) -->
-                        <Border x:Name="HeroPatternLayer" IsHitTestVisible="False">
-                            <Border.Background>
-                                <DrawingBrush Viewport="0,0,22,22" ViewportUnits="Absolute" TileMode="Tile">
-                                    <DrawingBrush.Drawing>
-                                        <GeometryDrawing Brush="#18FFFFFF">
-                                            <GeometryDrawing.Geometry>
-                                                <EllipseGeometry Center="11,11" RadiusX="0.85" RadiusY="0.85"/>
-                                            </GeometryDrawing.Geometry>
-                                        </GeometryDrawing>
-                                    </DrawingBrush.Drawing>
-                                </DrawingBrush>
-                            </Border.Background>
-                            <Border.OpacityMask>
-                                <RadialGradientBrush Center="0.64,0.36" GradientOrigin="0.64,0.36" RadiusX="0.66" RadiusY="0.72">
-                                    <GradientStop Color="#FFFFFFFF" Offset="0"/>
-                                    <GradientStop Color="#55FFFFFF" Offset="0.55"/>
-                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
-                                </RadialGradientBrush>
-                            </Border.OpacityMask>
-                        </Border>
-
-                        <!-- Optional User Custom Background (bg.png / bg.jpg next to RiseLauncher.exe) -->
-                        <Image x:Name="HeroBgImage" Stretch="UniformToFill" Opacity="0.44" Visibility="Collapsed" IsHitTestVisible="False"/>
-
-                        <!-- Dark Gradient Scrim for Crisp Typography Over Background -->
+                    <!-- Upper Translucent Hero Canvas (Zero Dot Grid, Zero Stray Lines) -->
+                    <Grid Grid.Row="0" ClipToBounds="True" Background="Transparent">
+                        <!-- Feather-Light Atmospheric Scrim for Crisp Text Contrast Without Milky Haze -->
                         <Border IsHitTestVisible="False">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#180D0D0F" Offset="0"/>
-                                    <GradientStop Color="#660D0D0F" Offset="0.58"/>
-                                    <GradientStop Color="#EA0D0D0F" Offset="1"/>
+                                    <GradientStop Color="#000A0B0F" Offset="0"/>
+                                    <GradientStop Color="#100A0B0F" Offset="0.62"/>
+                                    <GradientStop Color="#380A0B0F" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
 
-                        <!-- Subtle Vertical Reference Rule -->
-                        <Border Width="1" HorizontalAlignment="Left" Margin="44,0,0,0" Background="#08FFFFFF" IsHitTestVisible="False"/>
-
-                        <!-- Draggable Top Area over Hero -->
-                        <Border Height="42" VerticalAlignment="Top" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"/>
-
-                        <!-- Hero Editorial Content Balanced Slightly Above Center-Bottom -->
+                        <!-- Hero Editorial Content -->
                         <StackPanel VerticalAlignment="Center" Margin="44,24,44,6">
-                            <!-- Live Status Line (Hidden when idle; shown only when launching/running/failed) -->
                             <TextBlock x:Name="TxtHeroRuntimeState"
                                        FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
                                        Foreground="{StaticResource TextSecondary}"
@@ -185,16 +152,16 @@
                                 <TextBlock Text="RISE" FontFamily="Segoe UI" FontSize="54" FontWeight="Black"
                                            Foreground="{StaticResource TextPrimary}" LineHeight="54"/>
                                 <TextBlock Text="1.8.9" FontFamily="Cascadia Mono, Consolas" FontSize="16" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextMuted}" Margin="14,0,0,9" VerticalAlignment="Bottom"/>
+                                           Foreground="{StaticResource TextSecondary}" Margin="14,0,0,9" VerticalAlignment="Bottom"/>
                             </StackPanel>
 
                             <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[HeroSubtitle]}"
                                        FontFamily="Cascadia Mono, Consolas" FontSize="12"
-                                       Foreground="{StaticResource TextMuted}" Margin="2,8,0,22"/>
+                                       Foreground="{StaticResource TextSecondary}" Margin="2,8,0,22"/>
 
                             <!-- Lightweight 1.5px Vector Folder Shortcuts -->
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource LinkButtonStyle}" Click="BtnOpenGameFolder_Click" Margin="-6,0,14,0">
+                                <Button Style="{StaticResource LinkButtonStyle}" Click="BtnOpenGameFolder_Click" Margin="-7,0,12,0">
                                     <StackPanel Orientation="Horizontal">
                                         <Viewbox Width="13.5" Height="13.5" Margin="0,0,7,0" VerticalAlignment="Center">
                                             <Path Data="M3,6 A2,2 0 0 1 5,4 L9,4 L11,6.5 L19,6.5 A2,2 0 0 1 21,8.5 L21,18 A2,2 0 0 1 19,20 L5,20 A2,2 0 0 1 3,18 Z" Width="24" Height="24"
@@ -218,35 +185,86 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Unified Bottom Launch Dock with Machined 1px Top Highlight Line -->
+                    <!-- Unified Frosted Bottom Launch Dock with 1px Specular Glass Top Edge -->
                     <Grid Grid.Row="1" Background="{StaticResource BgDock}">
                         <Border Height="1" VerticalAlignment="Top" IsHitTestVisible="False">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#08FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#26FFFFFF" Offset="0.5"/>
-                                    <GradientStop Color="#08FFFFFF" Offset="1"/>
+                                    <GradientStop Color="#16FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#34FFFFFF" Offset="0.5"/>
+                                    <GradientStop Color="#16FFFFFF" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
 
                         <Grid Margin="36,16,36,18">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="205"/>
+                                <ColumnDefinition Width="222"/>
                                 <ColumnDefinition Width="16"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="18"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- Player Name -->
+                            <!-- Player Name & Account Mode (Offline / Microsoft) -->
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[PlayerName]}"
-                                           FontFamily="Cascadia Mono, Consolas" FontSize="10" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextMuted}" Margin="1,0,0,5"/>
+                                <Grid Margin="1,0,0,5">
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[PlayerName]}"
+                                               FontFamily="Cascadia Mono, Consolas" FontSize="10" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                    <Button x:Name="BtnAccountMode" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            Click="BtnAccountMode_Click" Cursor="Hand" Padding="6,1">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="PillBd" Background="#20FFFFFF" BorderBrush="#28FFFFFF" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                    <TextBlock x:Name="BtnAccountModeTxt" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                                               FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="PillBd" Property="Background" Value="#32FFFFFF"/>
+                                                        <Setter TargetName="BtnAccountModeTxt" Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </Grid>
+
                                 <TextBox x:Name="TxtUsername" Style="{StaticResource DarkTextBoxStyle}"
                                          Height="40" MaxLength="16" FontFamily="Cascadia Mono, Consolas" FontSize="13.5"
                                          TextChanged="TxtUsername_TextChanged"/>
+
+                                <!-- Microsoft Signed-In / Sign-In Controls (Shown when AccountMode == microsoft) -->
+                                <Grid x:Name="PanelMsAccount" Height="40" Visibility="Collapsed">
+                                    <Button x:Name="BtnMsSignIn" Style="{StaticResource SurfaceButtonStyle}" Height="40"
+                                            Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsSignInBtn]}"
+                                            Click="BtnMsSignIn_Click" Visibility="Collapsed"/>
+                                    <Border x:Name="PanelMsSignedIn" Background="{StaticResource BgInput}"
+                                            BorderBrush="#36FFFFFF" BorderThickness="1" CornerRadius="6" Padding="10,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse Grid.Column="0" Width="7" Height="7" Fill="#4ADE80" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtMsUsername" Grid.Column="1" FontFamily="Cascadia Mono, Consolas" FontSize="13"
+                                                       Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <Button Grid.Column="2" Style="{StaticResource LinkButtonStyle}" Padding="5,3"
+                                                    Click="BtnMsSignOut_Click" ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsSignOutBtn]}"
+                                                    VerticalAlignment="Center">
+                                                <Viewbox Width="12" Height="12">
+                                                    <Path Data="M9,21 L5,21 A2,2 0 0 1 3,19 L3,5 A2,2 0 0 1 5,3 L9,3 M16,17 L21,12 L16,7 M21,12 L9,12"
+                                                          Width="24" Height="24"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                                          StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                                </Viewbox>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
                             </StackPanel>
 
                             <!-- Active Config Quick Switcher -->
@@ -262,7 +280,7 @@
                                                    HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Margin="0,0,22,0"/>
                                         <Viewbox Width="11" Height="11" HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <Path Data="M9,5 L16,12 L9,19" Width="24" Height="24"
-                                                  Stroke="{StaticResource TextMuted}" StrokeThickness="1.8"
+                                                  Stroke="{StaticResource TextSecondary}" StrokeThickness="1.8"
                                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                         </Viewbox>
                                     </Grid>
@@ -278,7 +296,7 @@
                     </Grid>
                 </Grid>
 
-                <!-- ==================== PAGE 2: CONFIGS ==================== -->
+                <!-- ==================== PAGE 2: CONFIGS (TRANSLUCENT GLASS CARDS) ==================== -->
                 <Grid x:Name="ViewConfigs" Margin="32,42,32,22" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -290,7 +308,7 @@
                         <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[ConfigsTitle]}"
                                    FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                         <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[ConfigsSubtitle]}"
-                                   FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                                   FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0"/>
                     </StackPanel>
 
                     <Grid Grid.Row="1" Margin="0,0,0,12">
@@ -329,15 +347,15 @@
                         </StackPanel>
                     </Grid>
 
-                    <Border Grid.Row="2" Background="#121215" CornerRadius="8"
-                            BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="6">
+                    <Border Grid.Row="2" Background="{StaticResource BgListFrame}" CornerRadius="8"
+                            BorderBrush="{StaticResource BorderGlass}" BorderThickness="1" Padding="6">
                         <Grid>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="ConfigListControl">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border x:Name="CardBd" Background="{StaticResource BgSurface}" CornerRadius="6" Margin="4,3.5" Padding="14,10"
-                                                    BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+                                                    BorderBrush="{StaticResource BorderGlass}" BorderThickness="1">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
@@ -356,14 +374,14 @@
                                                             <Border x:Name="ActiveTag" Background="{StaticResource AccentWhite}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" Visibility="Collapsed">
                                                                 <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagActive]}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentWhiteText}"/>
                                                             </Border>
-                                                            <Border x:Name="FeatTag" Background="#27272A" CornerRadius="4" Padding="6,1.5" Margin="6,0,0,0" Visibility="Collapsed">
-                                                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagFeatured]}" FontSize="10" FontWeight="SemiBold" Foreground="#E4E4E7"/>
+                                                            <Border x:Name="FeatTag" Background="#28FFFFFF" CornerRadius="4" Padding="6,1.5" Margin="6,0,0,0" Visibility="Collapsed">
+                                                                <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagFeatured]}" FontSize="10" FontWeight="SemiBold" Foreground="#F4F4F5"/>
                                                             </Border>
-                                                            <Border x:Name="SrcTag" Background="#141418" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="6,0,0,0">
-                                                                <TextBlock x:Name="SrcTagTxt" Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagBuiltin]}" FontSize="10" Foreground="{StaticResource TextMuted}"/>
+                                                            <Border x:Name="SrcTag" Background="#3A0F0F14" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="6,0,0,0">
+                                                                <TextBlock x:Name="SrcTagTxt" Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagBuiltin]}" FontSize="10" Foreground="{StaticResource TextSecondary}"/>
                                                             </Border>
                                                         </StackPanel>
-                                                        <TextBlock Text="{Binding Subtitle}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding Subtitle}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0"/>
                                                     </StackPanel>
 
                                                     <Button x:Name="ApplyBtn" Grid.Column="2" Style="{StaticResource SurfaceButtonStyle}" Padding="14,6"
@@ -372,11 +390,15 @@
                                                 </Grid>
                                             </Border>
                                             <DataTemplate.Triggers>
+                                                <Trigger SourceName="CardBd" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="CardBd" Property="Background" Value="{StaticResource BgSurfaceHover}"/>
+                                                    <Setter TargetName="CardBd" Property="BorderBrush" Value="#2CFFFFFF"/>
+                                                </Trigger>
                                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
                                                     <Setter TargetName="ActiveStrip" Property="Visibility" Value="Visible"/>
                                                     <Setter TargetName="ActiveTag" Property="Visibility" Value="Visible"/>
-                                                    <Setter TargetName="CardBd" Property="Background" Value="#1E1E24"/>
-                                                    <Setter TargetName="CardBd" Property="BorderBrush" Value="#34FFFFFF"/>
+                                                    <Setter TargetName="CardBd" Property="Background" Value="{StaticResource BgSurfaceActive}"/>
+                                                    <Setter TargetName="CardBd" Property="BorderBrush" Value="#42FFFFFF"/>
                                                     <Setter TargetName="ApplyBtn" Property="Content" Value="{Binding Source={x:Static svc:I18n.Instance}, Path=[AppliedBtn]}"/>
                                                     <Setter TargetName="ApplyBtn" Property="IsEnabled" Value="False"/>
                                                 </DataTrigger>
@@ -385,7 +407,7 @@
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsBuiltin}" Value="False">
                                                     <Setter TargetName="SrcTagTxt" Property="Text" Value="{Binding Source={x:Static svc:I18n.Instance}, Path=[TagLocal]}"/>
-                                                    <Setter TargetName="SrcTagTxt" Property="Foreground" Value="#D4D4D8"/>
+                                                    <Setter TargetName="SrcTagTxt" Property="Foreground" Value="#F4F4F5"/>
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>
@@ -393,13 +415,13 @@
                                 </ItemsControl>
                             </ScrollViewer>
                             <TextBlock x:Name="TxtNoConfigs" Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[NoConfigsFound]}"
-                                       Foreground="{StaticResource TextMuted}" FontSize="13"
+                                       Foreground="{StaticResource TextSecondary}" FontSize="13"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                         </Grid>
                     </Border>
                 </Grid>
 
-                <!-- ==================== PAGE 3: LOGS (LAZY RING BUFFER + WRAPPING) ==================== -->
+                <!-- ==================== PAGE 3: LOGS (HIGH-CONTRAST GLASS TERMINAL) ==================== -->
                 <Grid x:Name="ViewLogs" Margin="32,42,32,22" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -411,7 +433,7 @@
                         <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[LogsTitle]}"
                                    FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                         <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[LogsSubtitle]}"
-                                   FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                                   FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0"/>
                     </StackPanel>
 
                     <Grid Grid.Row="1" Margin="0,0,0,10">
@@ -445,8 +467,8 @@
                         </StackPanel>
                     </Grid>
 
-                    <Border Grid.Row="2" Background="#0A0A0C" CornerRadius="8"
-                            BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="8">
+                    <Border Grid.Row="2" Background="{StaticResource BgLogTerminal}" CornerRadius="8"
+                            BorderBrush="{StaticResource BorderGlass}" BorderThickness="1" Padding="8">
                         <ListBox x:Name="LogListBox" Background="Transparent" BorderThickness="0"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  VirtualizingPanel.IsVirtualizing="True"
@@ -476,9 +498,9 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{Binding Timestamp}" FontFamily="Cascadia Code, Cascadia Mono, Consolas" FontSize="11.5"
-                                                   Foreground="#52525B" Margin="0,0,9,0" VerticalAlignment="Top"/>
+                                                   Foreground="#71717A" Margin="0,0,9,0" VerticalAlignment="Top"/>
                                         <TextBlock x:Name="LineTxt" Grid.Column="1" Text="{Binding Text}" FontFamily="Cascadia Code, Cascadia Mono, Consolas, Microsoft YaHei UI"
-                                                   FontSize="11.5" Foreground="#A1A1AA" TextWrapping="Wrap"/>
+                                                   FontSize="11.5" Foreground="#C4C4CC" TextWrapping="Wrap"/>
                                     </Grid>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding Level}" Value="System">
@@ -497,7 +519,7 @@
                     </Border>
                 </Grid>
 
-                <!-- ==================== PAGE 4: SETTINGS (CLEAN SCROLL HEADER & PADDING) ==================== -->
+                <!-- ==================== PAGE 4: SETTINGS (GLASS PANELS + BACKDROP SELECTOR) ==================== -->
                 <Grid x:Name="ViewSettings" Margin="32,42,32,20" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -505,25 +527,55 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
+                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderGlass}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SettingsTitle]}"
                                        FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                             <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SettingsSubtitle]}"
-                                       FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
+                                       FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,14,8,12">
-                            <!-- Section 1: Performance & Launch Behavior -->
+                            <!-- Section 1: Performance, Backdrop & Launch Behavior -->
                             <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SecPerformance]}"
                                        FontFamily="Cascadia Mono, Consolas" FontSize="10.5" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMuted}" Margin="2,0,0,8"/>
+                                       Foreground="{StaticResource TextSecondary}" Margin="2,0,0,8"/>
 
                             <Border Background="{StaticResource BgSurface}" CornerRadius="8"
-                                    BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="18,15" Margin="0,0,0,18">
+                                    BorderBrush="{StaticResource BorderGlass}" BorderThickness="1" Padding="18,15" Margin="0,0,0,18">
                                 <StackPanel>
+                                    <!-- Window Material (Win11 Smoked Acrylic / Native DWM) -->
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[BackdropLabel]}"
+                                               FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,7"/>
+                                    <UniformGrid Columns="4" Margin="0,0,0,12">
+                                        <RadioButton x:Name="BackdropSmoked" Tag="smoked" GroupName="Backdrop" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[BackdropSmoked]}" Style="{StaticResource SegmentRadioStyle}" Margin="0,0,4,0" Checked="Backdrop_Checked"/>
+                                        <RadioButton x:Name="BackdropAcrylic" Tag="acrylic" GroupName="Backdrop" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[BackdropAcrylic]}" Style="{StaticResource SegmentRadioStyle}" Margin="2,0" Checked="Backdrop_Checked"/>
+                                        <RadioButton x:Name="BackdropMica" Tag="mica" GroupName="Backdrop" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[BackdropMica]}" Style="{StaticResource SegmentRadioStyle}" Margin="2,0" Checked="Backdrop_Checked"/>
+                                        <RadioButton x:Name="BackdropNone" Tag="none" GroupName="Backdrop" Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[BackdropNone]}" Style="{StaticResource SegmentRadioStyle}" Margin="4,0,0,0" Checked="Backdrop_Checked"/>
+                                    </UniformGrid>
+
+                                    <!-- Glass Tint Opacity Slider (30% - 90%) -->
+                                    <Grid Margin="0,0,0,2">
+                                        <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[GlassOpacityLabel]}"
+                                                   FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtGlassOpacity" Text="58%" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{StaticResource TextPrimary}"/>
+                                    </Grid>
+                                    <Slider x:Name="SldGlassOpacity" Style="{StaticResource GlassSliderStyle}"
+                                            Minimum="30" Maximum="90" Value="58"
+                                            IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,0,0,4"
+                                            ValueChanged="SldGlassOpacity_ValueChanged"
+                                            PreviewMouseLeftButtonUp="SldGlassOpacity_SaveTrigger"
+                                            LostMouseCapture="SldGlassOpacity_SaveTrigger"
+                                            KeyUp="SldGlassOpacity_SaveTrigger"/>
+
+                                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[BackdropDesc]}"
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,2,0,15"/>
+
+                                    <Border Height="1" Background="{StaticResource Hairline}" Margin="0,0,0,14"/>
+
                                     <!-- Memory Allocation -->
                                     <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[MemoryAlloc]}"
                                                FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
@@ -602,7 +654,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBox x:Name="TxtWidth" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Grid.Column="0"/>
-                                                <TextBlock Text="×" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}"/>
+                                                <TextBlock Text="×" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}"/>
                                                 <TextBox x:Name="TxtHeight" Style="{StaticResource DarkTextBoxStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Grid.Column="2"/>
                                             </Grid>
                                         </StackPanel>
@@ -613,10 +665,10 @@
                             <!-- Section 2: Runtime & Paths -->
                             <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[SecPaths]}"
                                        FontFamily="Cascadia Mono, Consolas" FontSize="10.5" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMuted}" Margin="2,0,0,8"/>
+                                       Foreground="{StaticResource TextSecondary}" Margin="2,0,0,8"/>
 
                             <Border Background="{StaticResource BgSurface}" CornerRadius="8"
-                                    BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="18,15">
+                                    BorderBrush="{StaticResource BorderGlass}" BorderThickness="1" Padding="18,15">
                                 <StackPanel>
                                     <!-- Client Jar Status -->
                                     <Grid Margin="0,0,0,12">
@@ -677,7 +729,7 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <Border Grid.Row="2" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                    <Border Grid.Row="2" BorderBrush="{StaticResource BorderGlass}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Style="{StaticResource SurfaceButtonStyle}" Margin="0,0,8,0"
                                     Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[AutoDetect]}" Click="BtnAutoDetect_Click"/>
@@ -687,37 +739,76 @@
                     </Border>
                 </Grid>
 
-                <!-- Top-Right Window Chrome Overlay (1.5px Vector Icons) -->
-                <Grid Height="40" VerticalAlignment="Top">
-                    <Border Background="Transparent" Margin="0,0,86,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,6,10,0">
-                        <Button Style="{StaticResource WinCtrlBtnStyle}" Click="BtnMinimize_Click"
-                                ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[Minimize]}">
-                            <Viewbox Width="11" Height="11">
-                                <Path Data="M4,12 L20,12" Width="24" Height="24"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
-                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            </Viewbox>
-                        </Button>
-                        <Button Style="{StaticResource WinCloseBtnStyle}" Click="BtnClose_Click" Margin="2,0,0,0"
-                                ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[Close]}">
-                            <Viewbox Width="11" Height="11">
-                                <Path Data="M6,6 L18,18 M18,6 L6,18" Width="24" Height="24"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
-                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            </Viewbox>
-                        </Button>
-                    </StackPanel>
-                </Grid>
+                <!-- Top-Right Window Chrome Buttons (Hit-Test Visible inside CaptionHeight) -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,10,0">
+                    <Button Style="{StaticResource WinCtrlBtnStyle}" Click="BtnMinimize_Click"
+                            ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[Minimize]}">
+                        <Viewbox Width="11" Height="11">
+                            <Path Data="M4,12 L20,12" Width="24" Height="24"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Viewbox>
+                    </Button>
+                    <Button Style="{StaticResource WinCloseBtnStyle}" Click="BtnClose_Click" Margin="2,0,0,0"
+                            ToolTip="{Binding Source={x:Static svc:I18n.Instance}, Path=[Close]}">
+                        <Viewbox Width="11" Height="11">
+                            <Path Data="M6,6 L18,18 M18,6 L6,18" Width="24" Height="24"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Viewbox>
+                    </Button>
+                </StackPanel>
 
-                <!-- Minimal Toast Notification -->
+                <!-- Minimal Frosted Toast Notification -->
                 <Border x:Name="ToastBanner" HorizontalAlignment="Center" VerticalAlignment="Top"
                         Margin="0,10,0,0" Padding="14,6" CornerRadius="6"
-                        Background="#222228" BorderBrush="#2CFFFFFF" BorderThickness="1"
+                        Background="#CC16161D" BorderBrush="#32FFFFFF" BorderThickness="1"
                         Visibility="Collapsed" IsHitTestVisible="False">
                     <TextBlock x:Name="ToastText" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextPrimary}"/>
                 </Border>
             </Grid>
         </Grid>
-    </Border>
+
+        <!-- ==================== MICROSOFT DEVICE CODE LOGIN OVERLAY ==================== -->
+        <Grid x:Name="MsLoginOverlay" Background="#9E07080C" Visibility="Collapsed">
+            <Border Width="430" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="#EB12131A" BorderBrush="#30FFFFFF" BorderThickness="1"
+                    CornerRadius="10" Padding="24,22">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsModalTitle]}"
+                               FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsModalSubtitle]}"
+                               FontSize="11.5" Foreground="{StaticResource TextMuted}" Margin="0,4,0,14" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsCodeHint]}"
+                               FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                    <Border Background="#90090A0E" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
+                        <TextBlock x:Name="TxtMsDeviceCode" Text="--------"
+                                   FontFamily="Cascadia Mono, Consolas" FontSize="26" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <TextBlock x:Name="TxtMsAuthStatus" Text="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsWaitingAuth]}"
+                               FontSize="12" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource PrimaryCtaButtonStyle}" Height="34" MinWidth="0" FontSize="12.5" Padding="14,0"
+                                Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsOpenBrowser]}" Click="BtnMsOpenBrowser_Click"/>
+                        <Button Grid.Column="2" Style="{StaticResource SurfaceButtonStyle}" Height="34" Padding="12,0"
+                                Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsCopyCode]}" Click="BtnMsCopyCode_Click"/>
+                        <Button Grid.Column="4" Style="{StaticResource SurfaceButtonStyle}" Height="34" Padding="12,0"
+                                Content="{Binding Source={x:Static svc:I18n.Instance}, Path=[MsCancel]}" Click="BtnMsCancel_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
 </Window>

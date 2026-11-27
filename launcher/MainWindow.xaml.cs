@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private readonly LauncherSettings _settings;
     private readonly ConfigService _configService = new();
     private readonly GameLaunchService _launchService = new();
+    private readonly MicrosoftAuthService _msAuth = new();
 
     // Bounded ring buffer (600 lines max) — never grows unbounded
     private readonly Queue<LogEntry> _ringLogs = new(MaxUiLines + 32);
@@ -31,6 +32,8 @@ public partial class MainWindow : Window
     private List<ConfigItem> _allConfigs = new();
     private bool _initializing = true;
     private string _runtimeState = "idle"; // "idle" | "starting" | "running" | "failed"
+    private CancellationTokenSource? _msLoginCts;
+    private DeviceCodePrompt? _currentDevicePrompt;
 
     private const int MaxUiLines = 600;
 
@@ -67,23 +70,243 @@ public partial class MainWindow : Window
         _initializing = false;
     }
 
-    // Native Windows 11 DWM rounded corners (12px) + subtle charcoal border — zero AllowsTransparency overhead!
-    protected override void OnSourceInitialized(EventArgs e)
+    // Native Windows 11 glass engine: Smoked Obsidian Acrylic (SetWindowCompositionAttribute) + Native DWM Backdrops
+    private const int GWL_STYLE = -16;
+    private const int WS_SYSMENU = 0x00080000;
+    private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOZORDER = 0x0004;
+    private const uint SWP_NOACTIVATE = 0x0010;
+    private const uint SWP_FRAMECHANGED = 0x0020;
+
+    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
+    private const int DWMWCP_ROUND = 2;
+    private const int DWMSBT_NONE = 1;
+    private const int DWMSBT_TRANSIENTWINDOW = 3; // Native Acrylic
+    private const int DWMSBT_TABBEDWINDOW = 4;    // Mica Alt
+
+    private const int WCA_ACCENT_POLICY = 19;
+    private const int WM_ENTERSIZEMOVE = 0x0231;
+    private const int WM_EXITSIZEMOVE = 0x0232;
+
+    private enum AccentState
     {
-        base.OnSourceInitialized(e);
-        try
-        {
-            IntPtr hwnd = new WindowInteropHelper(this).Handle;
-            int pref = 2; // DWMWCP_ROUND
-            DwmSetWindowAttribute(hwnd, 33, ref pref, sizeof(int));
-            int borderColor = 0x00262629; // COLORREF BGR for #292626 neutral charcoal hairline
-            DwmSetWindowAttribute(hwnd, 34, ref borderColor, sizeof(int));
-        }
-        catch { }
+        ACCENT_DISABLED = 0,
+        ACCENT_ENABLE_GRADIENT = 1,
+        ACCENT_ENABLE_TRANSPARENTGRADIENT = 2,
+        ACCENT_ENABLE_BLURBEHIND = 3,
+        ACCENT_ENABLE_ACRYLICBLURBEHIND = 4
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AccentPolicy
+    {
+        public AccentState AccentState;
+        public uint AccentFlags;
+        public uint GradientColor;
+        public uint AnimationId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowCompositionAttributeData
+    {
+        public int Attribute;
+        public IntPtr Data;
+        public int SizeOfData;
+    }
+
+    private bool _hwndReady;
+    private bool _isDraggingWindow;
+    private HwndSource? _hwndSource;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MARGINS
+    {
+        public int Left, Right, Top, Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr hwnd, int nIndex);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowLong(IntPtr hwnd, int nIndex, int dwNewLong);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hwnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset);
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwndReady = true;
+        try
+        {
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
+
+            // Strip WS_SYSMENU so Win11 DWM never paints ghost native _ □ × caption buttons over our custom controls,
+            // while preserving WS_CAPTION for native rounded corners, drop shadow, and Acrylic/Mica backdrop.
+            int style = GetWindowLong(hwnd, GWL_STYLE);
+            SetWindowLong(hwnd, GWL_STYLE, style & ~WS_SYSMENU);
+            SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+
+            _hwndSource = HwndSource.FromHwnd(hwnd);
+            if (_hwndSource != null)
+            {
+                _hwndSource.CompositionTarget.BackgroundColor = Colors.Transparent;
+                _hwndSource.AddHook(WndProc);
+            }
+
+            var margins = new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 };
+            DwmExtendFrameIntoClientArea(hwnd, ref margins);
+
+            int darkMode = 1;
+            DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkMode, sizeof(int));
+
+            int cornerPref = DWMWCP_ROUND;
+            DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPref, sizeof(int));
+        }
+        catch { }
+
+        ApplyWindowBackdrop(_settings.BackdropMode);
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_ENTERSIZEMOVE)
+        {
+            if (_settings.BackdropMode == "smoked")
+            {
+                _isDraggingWindow = true;
+                SetAccentPolicy(hwnd, AccentState.ACCENT_ENABLE_BLURBEHIND, BuildSmokedAbgr(_settings.GlassOpacity));
+            }
+        }
+        else if (msg == WM_EXITSIZEMOVE)
+        {
+            if (_isDraggingWindow)
+            {
+                _isDraggingWindow = false;
+                if (_settings.BackdropMode == "smoked")
+                {
+                    SetAccentPolicy(hwnd, AccentState.ACCENT_ENABLE_ACRYLICBLURBEHIND, BuildSmokedAbgr(_settings.GlassOpacity));
+                }
+            }
+        }
+        return IntPtr.Zero;
+    }
+
+    private static uint BuildSmokedAbgr(int opacityPercent)
+    {
+        // Deep smoked obsidian (#0B0C10 -> ABGR 0x00100C0B); alpha guaranteed non-zero for Win11 acrylic
+        byte alpha = (byte)Math.Clamp((int)Math.Round(opacityPercent * 2.55), 0x4D, 0xE6);
+        return ((uint)alpha << 24) | 0x00100C0Bu;
+    }
+
+    private static bool SetAccentPolicy(IntPtr hwnd, AccentState state, uint gradientColor)
+    {
+        var accent = new AccentPolicy
+        {
+            AccentState = state,
+            AccentFlags = state == AccentState.ACCENT_DISABLED ? 0u : 2u,
+            GradientColor = gradientColor,
+            AnimationId = 0
+        };
+
+        int size = Marshal.SizeOf<AccentPolicy>();
+        IntPtr ptr = Marshal.AllocHGlobal(size);
+        try
+        {
+            Marshal.StructureToPtr(accent, ptr, false);
+            var data = new WindowCompositionAttributeData
+            {
+                Attribute = WCA_ACCENT_POLICY,
+                SizeOfData = size,
+                Data = ptr
+            };
+            return SetWindowCompositionAttribute(hwnd, ref data) != 0;
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(ptr);
+        }
+    }
+
+    private void ApplyWindowBackdrop(string mode)
+    {
+        if (!_hwndReady) return;
+
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        bool supportsSystemBackdrop = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621);
+        int opacity = Math.Clamp(_settings.GlassOpacity, 30, 90);
+
+        if (mode == "smoked")
+        {
+            if (supportsSystemBackdrop)
+            {
+                int none = DWMSBT_NONE;
+                try { DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref none, sizeof(int)); } catch { }
+            }
+
+            var targetState = _isDraggingWindow
+                ? AccentState.ACCENT_ENABLE_BLURBEHIND
+                : AccentState.ACCENT_ENABLE_ACRYLICBLURBEHIND;
+
+            if (SetAccentPolicy(hwnd, targetState, BuildSmokedAbgr(opacity)))
+            {
+                RootBackdropLayer.Background = Brushes.Transparent;
+            }
+            else
+            {
+                RootBackdropLayer.Background = (Brush)FindResource("BgSolidFallback");
+            }
+            return;
+        }
+
+        // Disable WCA accent first so it never stacks with DWMWA_SYSTEMBACKDROP_TYPE
+        SetAccentPolicy(hwnd, AccentState.ACCENT_DISABLED, 0);
+
+        if (mode == "acrylic" || mode == "mica")
+        {
+            int backdropType = mode == "mica" ? DWMSBT_TABBEDWINDOW : DWMSBT_TRANSIENTWINDOW;
+            int hr = -1;
+            if (supportsSystemBackdrop)
+            {
+                try { hr = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdropType, sizeof(int)); } catch { }
+            }
+
+            if (supportsSystemBackdrop && hr == 0)
+            {
+                byte a = (byte)Math.Clamp((int)Math.Round((opacity - 20) * (mode == "mica" ? 0.9 : 1.4)), 0x12, 0xB8);
+                RootBackdropLayer.Background = new SolidColorBrush(Color.FromArgb(a, 0x0B, 0x0C, 0x10));
+            }
+            else
+            {
+                RootBackdropLayer.Background = (Brush)FindResource("BgSolidFallback");
+            }
+            return;
+        }
+
+        // Solid dark fallback ("none")
+        if (supportsSystemBackdrop)
+        {
+            int none = DWMSBT_NONE;
+            try { DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref none, sizeof(int)); } catch { }
+        }
+        RootBackdropLayer.Background = (Brush)FindResource("BgSolidFallback");
+    }
 
     private void TryLoadCustomHeroBackground()
     {
@@ -105,9 +328,9 @@ public partial class MainWindow : Window
                         bmp.UriSource = new Uri(path, UriKind.Absolute);
                         bmp.EndInit();
                         bmp.Freeze();
-                        HeroBgImage.Source = bmp;
-                        HeroBgImage.Visibility = Visibility.Visible;
-                        HeroPatternLayer.Visibility = Visibility.Collapsed;
+                        CustomBgImage.Source = bmp;
+                        CustomBgImage.Visibility = Visibility.Visible;
+                        CustomBgScrim.Visibility = Visibility.Visible;
                         return;
                     }
                     catch { }
@@ -122,6 +345,9 @@ public partial class MainWindow : Window
         SelectMemoryRadio(_settings.MemoryMb);
         SelectResolutionRadio(_settings.WindowWidth, _settings.WindowHeight);
         SelectPostLaunchRadio(_settings.PostLaunchAction);
+        SelectBackdropRadio(_settings.BackdropMode);
+        SldGlassOpacity.Value = _settings.GlassOpacity;
+        TxtGlassOpacity.Text = $"{_settings.GlassOpacity}%";
         ChkRawMouse.IsChecked = _settings.RawMouse;
         ChkG1Gc.IsChecked = _settings.UseG1Gc;
 
@@ -137,7 +363,21 @@ public partial class MainWindow : Window
         TxtHeight.Text = _settings.WindowHeight.ToString();
         TxtExtraJvm.Text = _settings.ExtraJvmArgs;
 
+        UpdateAccountUi();
         RefreshBuiltJarStatus();
+    }
+
+    private void UpdateAccountUi()
+    {
+        bool isMsa = _settings.AccountMode == "microsoft";
+        BtnAccountMode.Content = I18n.Instance[isMsa ? "AccountMicrosoft" : "AccountOffline"];
+        TxtUsername.Visibility = isMsa ? Visibility.Collapsed : Visibility.Visible;
+        PanelMsAccount.Visibility = isMsa ? Visibility.Visible : Visibility.Collapsed;
+
+        bool hasAccount = !string.IsNullOrWhiteSpace(_settings.MsUsername) && !string.IsNullOrWhiteSpace(_settings.MsRefreshToken);
+        BtnMsSignIn.Visibility = hasAccount ? Visibility.Collapsed : Visibility.Visible;
+        PanelMsSignedIn.Visibility = hasAccount ? Visibility.Visible : Visibility.Collapsed;
+        TxtMsUsername.Text = _settings.MsUsername;
     }
 
     private void RefreshBuiltJarStatus()
@@ -168,6 +408,14 @@ public partial class MainWindow : Window
         PostKeep.IsChecked = action == "keep";
         PostMinimize.IsChecked = action == "minimize";
         PostClose.IsChecked = action == "close";
+    }
+
+    private void SelectBackdropRadio(string mode)
+    {
+        BackdropSmoked.IsChecked = mode == "smoked";
+        BackdropAcrylic.IsChecked = mode == "acrylic";
+        BackdropMica.IsChecked = mode == "mica";
+        BackdropNone.IsChecked = mode == "none";
     }
 
     // ==================== LAZY TIMER LIFECYCLE (ZERO IDLE CPU) ====================
@@ -212,6 +460,7 @@ public partial class MainWindow : Window
         I18n.Instance.Toggle();
         _settings.Language = I18n.Instance.Language;
         _settings.Save();
+        UpdateAccountUi();
         RefreshBuiltJarStatus();
         UpdateRuntimeUi();
     }
@@ -248,7 +497,110 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnLaunch_Click(object sender, RoutedEventArgs e)
+    private void BtnAccountMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (_settings.AccountMode == "microsoft")
+        {
+            _settings.AccountMode = "offline";
+            _settings.Save();
+            UpdateAccountUi();
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_settings.MsUsername) && !string.IsNullOrWhiteSpace(_settings.MsRefreshToken))
+        {
+            _settings.AccountMode = "microsoft";
+            _settings.Save();
+            UpdateAccountUi();
+        }
+        else
+        {
+            _ = StartMicrosoftLoginAsync();
+        }
+    }
+
+    private void BtnMsSignIn_Click(object sender, RoutedEventArgs e) => _ = StartMicrosoftLoginAsync();
+
+    private void BtnMsSignOut_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.MsUsername = "";
+        _settings.MsUuid = "";
+        _settings.MsAccessToken = "";
+        _settings.MsRefreshToken = "";
+        _settings.MsTokenExpiresAtUtc = DateTime.MinValue;
+        _settings.AccountMode = "offline";
+        _settings.Save();
+        UpdateAccountUi();
+        ShowToast(I18n.Instance["MsSignedOutToast"]);
+    }
+
+    private void BtnMsOpenBrowser_Click(object sender, RoutedEventArgs e)
+    {
+        string url = _currentDevicePrompt?.VerificationUri ?? "https://www.microsoft.com/link";
+        try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); } catch { }
+    }
+
+    private void BtnMsCopyCode_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentDevicePrompt == null) return;
+        try
+        {
+            Clipboard.SetText(_currentDevicePrompt.UserCode);
+            ShowToast(I18n.Instance["MsCodeCopiedToast"]);
+        }
+        catch { }
+    }
+
+    private void BtnMsCancel_Click(object sender, RoutedEventArgs e)
+    {
+        _msLoginCts?.Cancel();
+        MsLoginOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    private async Task StartMicrosoftLoginAsync()
+    {
+        _msLoginCts?.Cancel();
+        _msLoginCts?.Dispose();
+        _msLoginCts = new CancellationTokenSource();
+        CancellationToken ct = _msLoginCts.Token;
+
+        TxtMsDeviceCode.Text = "...";
+        TxtMsAuthStatus.Text = I18n.Instance["MsWaitingAuth"];
+        MsLoginOverlay.Visibility = Visibility.Visible;
+
+        try
+        {
+            DeviceCodePrompt prompt = await _msAuth.StartDeviceCodeAsync(ct);
+            _currentDevicePrompt = prompt;
+            TxtMsDeviceCode.Text = prompt.UserCode;
+            try { Clipboard.SetText(prompt.UserCode); } catch { }
+            try { Process.Start(new ProcessStartInfo { FileName = prompt.VerificationUri, UseShellExecute = true }); } catch { }
+
+            MinecraftSession session = await _msAuth.PollAndSignInAsync(prompt, ct);
+            _settings.MsUsername = session.Username;
+            _settings.MsUuid = session.Uuid;
+            _settings.MsAccessToken = session.AccessToken;
+            _settings.MsRefreshToken = session.RefreshToken;
+            _settings.MsTokenExpiresAtUtc = session.ExpiresAtUtc;
+            _settings.AccountMode = "microsoft";
+            _settings.Save();
+
+            MsLoginOverlay.Visibility = Visibility.Collapsed;
+            UpdateAccountUi();
+            ShowToast(I18n.Instance["MsSignedInToast"] + session.Username);
+        }
+        catch (OperationCanceledException)
+        {
+            MsLoginOverlay.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex)
+        {
+            MsLoginOverlay.Visibility = Visibility.Collapsed;
+            ShowToast(ex.Message);
+        }
+    }
+
+    private async void BtnLaunch_Click(object sender, RoutedEventArgs e)
     {
         if (_launchService.IsRunning)
         {
@@ -256,7 +608,45 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (!GameLaunchService.IsValidUsername(TxtUsername.Text))
+        if (_settings.AccountMode == "microsoft")
+        {
+            if (string.IsNullOrWhiteSpace(_settings.MsRefreshToken) || string.IsNullOrWhiteSpace(_settings.MsUsername))
+            {
+                await StartMicrosoftLoginAsync();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_settings.MsAccessToken) || _settings.MsTokenExpiresAtUtc <= DateTime.UtcNow.AddMinutes(5))
+            {
+                BtnLaunch.IsEnabled = false;
+                TxtHeroRuntimeState.Visibility = Visibility.Visible;
+                TxtHeroRuntimeState.Text = I18n.Instance["MsRefreshing"];
+                try
+                {
+                    MinecraftSession refreshed = await _msAuth.RefreshSessionAsync(_settings.MsRefreshToken, CancellationToken.None);
+                    _settings.MsUsername = refreshed.Username;
+                    _settings.MsUuid = refreshed.Uuid;
+                    _settings.MsAccessToken = refreshed.AccessToken;
+                    _settings.MsRefreshToken = refreshed.RefreshToken;
+                    _settings.MsTokenExpiresAtUtc = refreshed.ExpiresAtUtc;
+                    _settings.Save();
+                    UpdateAccountUi();
+                }
+                catch (Exception ex)
+                {
+                    TxtHeroRuntimeState.Visibility = Visibility.Collapsed;
+                    BtnLaunch.IsEnabled = true;
+                    ShowToast(ex.Message);
+                    await StartMicrosoftLoginAsync();
+                    return;
+                }
+                finally
+                {
+                    BtnLaunch.IsEnabled = true;
+                }
+            }
+        }
+        else if (!GameLaunchService.IsValidUsername(TxtUsername.Text))
         {
             ShowToast(I18n.Instance["PlayerNameInvalid"]);
             TxtUsername.Focus();
@@ -545,6 +935,32 @@ public partial class MainWindow : Window
         }
     }
 
+    private void Backdrop_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        if (sender is RadioButton rb && rb.Tag is string mode)
+        {
+            _settings.BackdropMode = mode;
+            _settings.Save();
+            ApplyWindowBackdrop(mode);
+        }
+    }
+
+    private void SldGlassOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_initializing || TxtGlassOpacity == null) return;
+        int val = (int)Math.Round(e.NewValue);
+        _settings.GlassOpacity = Math.Clamp(val, 30, 90);
+        TxtGlassOpacity.Text = $"{_settings.GlassOpacity}%";
+        ApplyWindowBackdrop(_settings.BackdropMode);
+    }
+
+    private void SldGlassOpacity_SaveTrigger(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        _settings.Save();
+    }
+
     private void Res_Checked(object sender, RoutedEventArgs e)
     {
         if (_initializing) return;
@@ -653,6 +1069,9 @@ public partial class MainWindow : Window
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
         _logPollTimer.Stop();
+        _msLoginCts?.Cancel();
+        _hwndSource?.RemoveHook(WndProc);
+        _hwndSource = null;
         try
         {
             PullSettingsFromUi();

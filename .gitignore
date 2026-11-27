@@ -5,6 +5,7 @@
 /dist/
 /work/
 /RiseLauncher.exe
+/launcher-settings.json
 
 # .NET Launcher build artifacts
 /launcher/bin/

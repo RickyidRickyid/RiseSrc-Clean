@@ -18,7 +18,13 @@
   - **启动后行为选项**：支持「保持打开 / 游戏就绪后最小化 / 启动后自动关闭」。
 
 ### 启动器重构与体验升级 / Launcher Visual Overhaul (`RiseLauncher.exe`)
-- **极简暗炭黑工业风**：采用中性暗炭黑阶梯配色（`#0D0D0F` / `#121215` / `#18181C`）与 `1.5px` 线性矢量图标，彻底去除科技蓝渐变与霓虹外发光。
+- **Win11 原生深邃烟熏亚克力毛玻璃（Zero Software Blur）**：
+  - 接入 Win32 `SetWindowCompositionAttribute`（`ACCENT_ENABLE_ACRYLICBLURBEHIND = 4`）深黑曜石染色，消除系统原生亚克力发灰雾感；支持 `WM_ENTERSIZEMOVE / WM_EXITSIZEMOVE` 拖动自动降级防掉帧。
+  - 支持 **深邃亚克力（默认）/ 原生亚克力 / 云母 Alt / 纯黑** 4 档材质实时切换，并新增 **30% ~ 90% 毛玻璃不透明度** 滑块微调与持久化保存。
+  - 采用中性暗炭黑分层玻璃配色与 `1.5px` 线性矢量图标，彻底去除科技蓝渐变、霓虹外发光与大圆点底纹。
+- **微软正版登录（Microsoft OAuth 2.0 Device Code Flow）**：
+  - 集成设备码安全登录 → Xbox Live → XSTS → Minecraft 正版令牌全链路，支持底部启动坞 **「离线 / 微软正版」** 一键切换与毛玻璃设备码登录浮层。
+  - `RefreshToken` 经 Windows **DPAPI（`CryptProtectData`）** 按系统用户加密本地保存，启动前自动续期；同步修复 `RiseBootstrap.java` 透传正版 `--accessToken`、`--uuid` 与 `--userType msa`。
 - **主页视觉与启动坞分离**：高频启动操作收敛至底部一体式启动坞，低频设置统一移入「高级设置」页；支持同级目录自动加载 `bg.png` / `bg.jpg` 背景图，未放置背景图时提供克制几何暗纹与径向暗角过渡。
 - **细节抛光**：
   - 配置库为当前激活配置增加左侧亮条、边框提亮与 `当前 / ACTIVE` 徽标。

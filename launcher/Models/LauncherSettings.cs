@@ -7,11 +7,22 @@ namespace RiseLauncher.Models;
 public sealed class LauncherSettings
 {
     public string Username { get; set; } = "DevPlayer";
+    /// <summary>"offline" or "microsoft"</summary>
+    public string AccountMode { get; set; } = "offline";
+    public string MsUsername { get; set; } = "";
+    public string MsUuid { get; set; } = "";
+    public string MsAccessToken { get; set; } = "";
+    public string MsRefreshToken { get; set; } = "";
+    public DateTime MsTokenExpiresAtUtc { get; set; } = DateTime.MinValue;
     public int MemoryMb { get; set; } = 4096;
     public bool RawMouse { get; set; } = true;
     public bool UseG1Gc { get; set; } = true;
     /// <summary>"keep", "minimize", or "close"</summary>
     public string PostLaunchAction { get; set; } = "minimize";
+    /// <summary>"smoked", "acrylic", "mica", or "none"</summary>
+    public string BackdropMode { get; set; } = "smoked";
+    /// <summary>Glass tint opacity percentage (30..90) for smoked/frosted modes</summary>
+    public int GlassOpacity { get; set; } = 58;
     public string Language { get; set; } = "zh";
     public string ActiveConfigName { get; set; } = "Saved profile";
     public string GameDir { get; set; } = "";
@@ -149,6 +160,12 @@ public sealed class LauncherSettings
         if (Language != "zh" && Language != "en") Language = "zh";
         if (PostLaunchAction != "keep" && PostLaunchAction != "minimize" && PostLaunchAction != "close")
             PostLaunchAction = "minimize";
+        if (BackdropMode != "smoked" && BackdropMode != "acrylic" && BackdropMode != "mica" && BackdropMode != "none")
+            BackdropMode = "smoked";
+        if (GlassOpacity < 30 || GlassOpacity > 90)
+            GlassOpacity = 58;
+        if (AccountMode != "offline" && AccountMode != "microsoft")
+            AccountMode = "offline";
     }
 
     private string? DetectRuntimeDir()

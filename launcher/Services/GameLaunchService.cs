@@ -47,7 +47,12 @@ public sealed class GameLaunchService
             if (IsRunning) throw new InvalidOperationException("Client is already running.");
         }
 
-        string username = settings.Username.Trim();
+        bool isMsa = settings.AccountMode == "microsoft"
+            && !string.IsNullOrWhiteSpace(settings.MsUsername)
+            && !string.IsNullOrWhiteSpace(settings.MsUuid)
+            && !string.IsNullOrWhiteSpace(settings.MsAccessToken);
+
+        string username = isMsa ? settings.MsUsername.Trim() : settings.Username.Trim();
         if (!IsValidUsername(username))
             throw new ArgumentException("Username must be 1-16 letters, numbers, or underscores.");
 
@@ -112,6 +117,15 @@ public sealed class GameLaunchService
         args.Add("RiseBootstrap");
         args.Add("--username");
         args.Add(username);
+        if (isMsa)
+        {
+            args.Add("--uuid");
+            args.Add(settings.MsUuid.Trim());
+            args.Add("--accessToken");
+            args.Add(settings.MsAccessToken.Trim());
+            args.Add("--userType");
+            args.Add("msa");
+        }
         args.Add("--gameDir");
         args.Add(settings.GameDir);
         args.Add("--assetsDir");
@@ -123,10 +137,11 @@ public sealed class GameLaunchService
         args.Add("--height");
         args.Add(settings.WindowHeight.ToString());
 
-        // Write header line before child inherits handle
+        // Write header line before child inherits handle (never log accessToken!)
+        string modeLabel = isMsa ? "Microsoft" : "Offline";
         File.WriteAllText(
             logFile,
-            $"[Launcher] Launching Rise 1.8.9 as {username} (Xms={xmsMb}M Xmx={settings.MemoryMb}M G1GC={settings.UseG1Gc} RawMouse={settings.RawMouse}){Environment.NewLine}",
+            $"[Launcher] Launching Rise 1.8.9 as {username} ({modeLabel}, Xms={xmsMb}M Xmx={settings.MemoryMb}M G1GC={settings.UseG1Gc} RawMouse={settings.RawMouse}){Environment.NewLine}",
             new UTF8Encoding(false));
 
         int pid = SpawnWithFileRedirect(settings.JavaPath, args, settings.GameDir, settings.NativesDir, logFile);

@@ -19,7 +19,11 @@ public final class RiseBootstrap {
 
       String var2 = arg(var0, "--gameDir", System.getProperty("user.dir"));
       String var3 = arg(var0, "--uuid", "");
-      System.out.println("[Rise] Local session: " + var1);
+      String accessToken = arg(var0, "--accessToken", "0");
+      boolean isMsa = !accessToken.isEmpty() && !"0".equals(accessToken);
+      String userType = arg(var0, "--userType", isMsa ? "msa" : "legacy");
+      String version = arg(var0, "--version", "Rise-6.9.95");
+      System.out.println((isMsa ? "[Rise] Microsoft session: " : "[Rise] Local session: ") + var1);
       System.out.println("[Rise] Game directory: " + var2);
       invokeStatic("NativeRuntime", "prepare");
       invokeStatic("rise.local.input.RawMouseInput", "initialize");
@@ -31,11 +35,11 @@ public final class RiseBootstrap {
       var5.add("--uuid");
       var5.add(var3.isEmpty() ? offlineUuid(var1) : var3);
       var5.add("--accessToken");
-      var5.add("0");
+      var5.add(accessToken);
       var5.add("--userType");
-      var5.add("legacy");
+      var5.add(userType);
       var5.add("--version");
-      var5.add("Rise-6.9.95-offline");
+      var5.add(version);
       var5.addAll(stripOwned(var0));
 
       try {
